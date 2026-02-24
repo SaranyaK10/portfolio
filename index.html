@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saranya K · creative AI portfolio</title>
+    <!-- Fonts & Icons -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Space Grotesk", sans-serif;
+        background: #0a0718;
+        color: #f0eeff;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* ---- canvas particles (background) ---- */
+      #particle-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.5;
+      }
+
+      /* ---- navigation (glitchy glass) ---- */
+      nav {
+        position: fixed;
+        top: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 1100px;
+        background: rgba(6, 4, 25, 0.5);
+        backdrop-filter: blur(16px) saturate(200%);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(0, 255, 255, 0.25);
+        border-radius: 70px;
+        padding: 0.8rem 2.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6),
+          0 0 20px rgba(0, 255, 255, 0.3);
+        animation: navGlow 4s infinite alternate;
+      }
+
+      @keyframes navGlow {
+        0% {
+          border-color: rgba(0, 255, 255, 0.3);
+          box-shadow: 0 0 15px cyan;
+        }
+        100% {
+          border-color: rgba(255, 0, 255, 0.5);
+          box-shadow: 0 0 30px magenta;
+        }
+      }
+
+      .logo {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 1.9rem;
+        background: linear-gradient(145deg, #ffb3fe, #a0f0ff, #ffb3fe);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: textGlitch 3s infinite;
+      }
+
+      @keyframes textGlitch {
+        0%,
+        100% {
+          transform: skew(0deg, 0deg);
+          opacity: 1;
+          text-shadow: 2px 0 cyan, -2px 0 magenta;
+        }
+        95% {
+          transform: skew(2deg, 1deg);
+          text-shadow: -3px 0 cyan, 3px 0 magenta;
+        }
+        96% {
+          transform: skew(-2deg, -1deg);
+        }
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2.8rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        text-decoration: none;
+        color: #f0e6ff;
+        font-weight: 600;
+        font-size: 1.1rem;
+        position: relative;
+        padding: 0.3rem 0;
+        transition: 0.2s;
+        letter-spacing: 0.5px;
+      }
+
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0%;
+        height: 2px;
+        background: linear-gradient(90deg, cyan, magenta);
+        transition: width 0.3s;
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      /* ---- main content wrapper to sit above canvas ---- */
+      main {
+        position: relative;
+        z-index: 10;
+      }
+
+      section {
+        padding: 120px 8% 80px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      /* ---- section titles with glitch/scan ---- */
+      .section-title {
+        font-family: "Syne", sans-serif;
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 3rem;
+        display: inline-block;
+        background: linear-gradient(145deg, #ffe6b0, #ffb6f0, #b5ffff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        position: relative;
+        animation: titleFlicker 5s infinite;
+      }
+
+      @keyframes titleFlicker {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        3% {
+          opacity: 0.6;
+          text-shadow: 0 0 10px magenta;
+        }
+        6% {
+          opacity: 1;
+        }
+        7% {
+          opacity: 0.7;
+          text-shadow: 0 0 15px cyan;
+        }
+        10% {
+          opacity: 1;
+        }
+      }
+
+      .section-title::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -10px;
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, cyan, magenta, cyan);
+        background-size: 200% 100%;
+        animation: borderMove 3s infinite alternate;
+      }
+
+      @keyframes borderMove {
+        0% {
+          background-position: 0% 0%;
+        }
+        100% {
+          background-position: 100% 0%;
+        }
+      }
+
+      /* ---------- HOME (animated "SOFTWARE DEVELOPER") ---------- */
+      #home {
+        align-items: center;
+        text-align: center;
+      }
+
+      .home-glow {
+        font-size: 5rem;
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        line-height: 1.2;
+        background: linear-gradient(145deg, #fffbc2, #fad0ff, #c2f0ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: glitchTwin 4s infinite;
+        margin-bottom: 0.5rem;
+      }
+
+      @keyframes glitchTwin {
+        0%,
+        100% {
+          transform: skew(0deg, 0deg);
+          text-shadow: 3px 0 cyan, -3px 0 magenta;
+        }
+        2% {
+          transform: skew(5deg, 2deg);
+          text-shadow: -4px 0 magenta, 4px 0 cyan;
+        }
+        4% {
+          transform: skew(0deg, 0deg);
+        }
+        96% {
+          transform: skew(-2deg, -1deg);
+          text-shadow: 3px -2px magenta;
+        }
+      }
+
+      /* flowing letters */
+      .flowing-text {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #b9b5f5;
+        margin: 20px 0 30px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.1rem;
+      }
+
+      .flowing-text .letter {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .flowing-text .letter.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .home-description {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(0, 10, 25, 0.3);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 2rem 3rem;
+        border-radius: 90px;
+        font-size: 1.2rem;
+        color: #dedaff;
+        border-left: 5px solid cyan;
+        border-right: 5px solid magenta;
+        box-shadow: 0 30px 60px -20px black, 0 0 40px rgba(0, 255, 255, 0.2);
+        transition: 0.4s;
+      }
+
+      .home-description:hover {
+        border-left-color: magenta;
+        border-right-color: cyan;
+        box-shadow: 0 0 70px magenta;
+      }
+
+      /* ---------- SKILLS (network diagram with per‑skill logos) ---------- */
+      #skills {
+        position: relative;
+      }
+
+      .skills-container {
+        position: relative;
+        min-height: 500px;
+        width: 100%;
+      }
+
+      #skills-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2.5rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      .skill-card {
+        background: rgba(10, 5, 30, 0.7);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 40px 20px 40px 20px;
+        padding: 2rem 1.5rem;
+        transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        box-shadow: 0 25px 50px -20px #000,
+          inset 0 0 30px rgba(0, 255, 255, 0.2);
+        transform: rotate(0.5deg);
+        animation: cardWave 7s infinite alternate;
+        border: 1px solid rgba(cyan, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .skill-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent,
+          rgba(0, 255, 255, 0.2),
+          transparent
+        );
+        transform: translateX(-100%);
+        transition: 0.6s;
+      }
+
+      .skill-card:hover::before {
+        transform: translateX(100%);
+      }
+
+      .skill-card:hover {
+        transform: scale(1.05) rotate(0deg) translateY(-12px);
+        border-color: magenta;
+        box-shadow: 0 0 60px magenta, 0 0 30px cyan;
+      }
+
+      /* category logo */
+      .skill-logo {
+        width: 70px;
+        height: 70px;
+        background: rgba(0, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        border: 2px solid cyan;
+        box-shadow: 0 0 20px cyan;
+        transition: 0.3s;
+      }
+
+      .skill-card:hover .skill-logo {
+        border-color: magenta;
+        box-shadow: 0 0 30px magenta;
+      }
+
+      .skill-logo i {
+        font-size: 2.5rem;
+        color: white;
+      }
+
+      .c-logo {
+        font-family: "Syne", sans-serif;
+        font-size: 2.5rem;
+        font-weight: 900;
+        background: linear-gradient(145deg, cyan, magenta);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .skill-card h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(145deg, #fad0ff, #a5f0ff, #ffd6a5);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .skill-items {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem 1rem;
+      }
+
+      .skill-items li {
+        background: rgba(0, 255, 255, 0.1);
+        padding: 0.5rem 1.3rem;
+        border-radius: 60px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        transition: 0.2s;
+        transform: rotate(-1deg);
+        box-shadow: 0 8px 15px -10px black;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .skill-items li i {
+        font-size: 1.2rem;
+        color: cyan;
+        transition: 0.2s;
+      }
+
+      .skill-items li:hover {
+        background: rgba(255, 0, 255, 0.2);
+        border-color: magenta;
+        transform: scale(1.1) rotate(1deg);
+        box-shadow: 0 0 20px magenta;
+        color: white;
+      }
+
+      .skill-items li:hover i {
+        color: magenta;
+      }
+
+      /* custom circular badges for C and C++ */
+      .skill-icon-small {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(cyan, 0.2);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.9rem;
+        border: 1px solid cyan;
+        color: cyan;
+        transition: 0.2s;
+      }
+
+      .skill-icon-small.cpp {
+        font-size: 0.7rem; /* fit "C++" */
+      }
+
+      .skill-items li:hover .skill-icon-small {
+        background: magenta;
+        border-color: white;
+        color: white;
+      }
+
+      /* ---------- PROJECTS (with tech icons) ---------- */
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 3rem;
+        margin-top: 2rem;
+      }
+
+      .project-card {
+        background: rgba(10, 8, 30, 0.5);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-radius: 50px 20px 50px 20px;
+        padding: 2.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: 0.4s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .project-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          rgba(0, 255, 255, 0.02) 0px,
+          rgba(0, 255, 255, 0.02) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+        pointer-events: none;
+      }
+
+      .project-card:hover {
+        transform: scale(1.03) translateY(-12px) rotate(1deg);
+        border-color: magenta;
+        box-shadow: 0 0 70px magenta, 0 0 30px cyan;
+      }
+
+      .project-card:hover::before {
+        background: repeating-linear-gradient(
+          45deg,
+          rgba(255, 0, 255, 0.05) 0px,
+          rgba(0, 255, 255, 0.05) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+      }
+
+      .project-card h3 {
+        font-size: 1.9rem;
+        margin-bottom: 0.8rem;
+        background: linear-gradient(145deg, #ffeca6, #ffb6f0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .project-badge {
+        background: #1d1944;
+        color: #b6b0ff;
+        border-radius: 40px;
+        padding: 0.3rem 1.2rem;
+        display: inline-block;
+        margin-bottom: 1rem;
+        border: 1px solid cyan;
+      }
+
+      /* tech stack - boxed items with icons */
+      .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 1.5rem;
+      }
+
+      .tech-item {
+        background: rgba(0, 255, 255, 0.1);
+        border: 1px solid rgba(cyan, 0.3);
+        border-radius: 40px;
+        padding: 0.5rem 1.2rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        backdrop-filter: blur(4px);
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: #ddd6ff;
+      }
+
+      .tech-item i {
+        font-size: 1.1rem;
+        color: cyan;
+        transition: 0.2s;
+      }
+
+      .tech-item:hover {
+        background: rgba(255, 0, 255, 0.2);
+        border-color: magenta;
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 0 20px magenta;
+        color: white;
+      }
+
+      .tech-item:hover i {
+        color: magenta;
+      }
+
+      /* ---------- CONTACT ---------- */
+      .contact-grid {
+        display: flex;
+        gap: 2.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .contact-form {
+        flex: 1 1 380px;
+        background: rgba(6, 4, 28, 0.5);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 2px solid rgba(0, 255, 255, 0.2);
+        border-radius: 70px 30px 70px 30px;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 40px 70px -25px #000;
+        transition: 0.3s;
+      }
+
+      .contact-form:hover {
+        border-color: magenta;
+        box-shadow: 0 0 50px magenta;
+      }
+
+      .input-group {
+        margin-bottom: 2rem;
+        position: relative;
+      }
+
+      .input-group input,
+      .input-group textarea {
+        width: 100%;
+        padding: 1.2rem 1.8rem;
+        background: rgba(255, 255, 255, 0.02);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 70px;
+        font-size: 1.1rem;
+        color: white;
+        transition: 0.3s;
+      }
+
+      .input-group textarea {
+        border-radius: 40px;
+      }
+
+      .input-group input:focus,
+      .input-group textarea:focus {
+        border-color: cyan;
+        box-shadow: 0 0 30px cyan;
+        background: rgba(0, 255, 255, 0.05);
+      }
+
+      .input-group label {
+        position: absolute;
+        left: 1.8rem;
+        top: -0.7rem;
+        background: #0a0825;
+        padding: 0 1rem;
+        color: #c5c0ff;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        border: 1px solid cyan;
+      }
+
+      .send-btn {
+        width: 100%;
+        padding: 1.2rem;
+        background: linear-gradient(90deg, cyan, magenta, cyan);
+        background-size: 200% 100%;
+        border: none;
+        border-radius: 70px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+        cursor: pointer;
+        transition: 0.4s;
+        animation: btnShift 3s infinite alternate;
+      }
+
+      @keyframes btnShift {
+        0% {
+          background-position: 0% 0%;
+        }
+        100% {
+          background-position: 100% 0%;
+        }
+      }
+
+      .send-btn:hover {
+        transform: scale(1.07);
+        box-shadow: 0 0 50px magenta;
+      }
+
+      .contact-info-card {
+        flex: 1 1 280px;
+        background: rgba(6, 4, 28, 0.5);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 2px solid rgba(255, 0, 255, 0.2);
+        border-radius: 30px 70px 30px 70px;
+        padding: 3rem 2.2rem;
+        box-shadow: 0 40px 70px -25px #000;
+      }
+
+      .contact-info-card h3 {
+        font-size: 2.2rem;
+        margin-bottom: 2rem;
+        background: linear-gradient(145deg, cyan, magenta);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .contact-info-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.8rem;
+        font-size: 1.2rem;
+        word-break: break-word;
+      }
+
+      .contact-info-item i {
+        font-size: 2rem;
+        color: cyan;
+        text-shadow: 0 0 20px magenta;
+      }
+
+      .contact-info-item a {
+        color: #dedaff;
+        text-decoration: none;
+        border-bottom: 1px dashed cyan;
+      }
+
+      .contact-info-item a:hover {
+        color: white;
+        border-bottom-color: magenta;
+        text-shadow: 0 0 10px cyan;
+      }
+
+      .footer-note {
+        text-align: center;
+        padding: 2rem;
+        color: #7f79b0;
+        background: #030114;
+        font-size: 1rem;
+        border-top: 1px solid cyan;
+      }
+
+      /* ========== CHATBOT ========== */
+      .chatbot-toggle {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, cyan, magenta);
+        border: none;
+        color: white;
+        font-size: 2rem;
+        cursor: pointer;
+        box-shadow: 0 0 20px cyan, 0 0 40px magenta;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+        animation: pulseGlow 2s infinite alternate;
+      }
+
+      @keyframes pulseGlow {
+        from {
+          box-shadow: 0 0 20px cyan;
+        }
+        to {
+          box-shadow: 0 0 40px magenta;
+        }
+      }
+
+      .chatbot-toggle:hover {
+        transform: scale(1.1);
+      }
+
+      .chatbot-panel {
+        position: fixed;
+        bottom: 110px;
+        right: 30px;
+        width: 360px;
+        max-width: calc(100vw - 60px);
+        background: rgba(10, 8, 30, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(cyan, 0.5);
+        border-radius: 30px 30px 20px 20px;
+        box-shadow: 0 0 50px rgba(0, 255, 255, 0.3);
+        z-index: 199;
+        overflow: hidden;
+        display: none;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        transform-origin: bottom right;
+      }
+
+      .chatbot-panel.open {
+        display: flex;
+      }
+
+      .chatbot-header {
+        background: rgba(0, 255, 255, 0.2);
+        padding: 1.2rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid magenta;
+      }
+
+      .chatbot-header h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        background: linear-gradient(90deg, cyan, magenta);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .close-chat {
+        background: none;
+        border: none;
+        color: cyan;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .close-chat:hover {
+        color: magenta;
+        transform: scale(1.2);
+      }
+
+      .chatbot-messages {
+        padding: 1.5rem;
+        height: 300px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .message {
+        max-width: 80%;
+        padding: 0.8rem 1.2rem;
+        border-radius: 30px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+      }
+
+      .message.user {
+        align-self: flex-end;
+        background: linear-gradient(145deg, cyan, rgba(0, 255, 255, 0.3));
+        border: 1px solid cyan;
+        color: white;
+      }
+
+      .message.bot {
+        align-self: flex-start;
+        background: rgba(255, 0, 255, 0.2);
+        border: 1px solid magenta;
+      }
+
+      .chatbot-input {
+        display: flex;
+        padding: 1rem 1.5rem;
+        gap: 0.5rem;
+        border-top: 1px solid rgba(cyan, 0.3);
+      }
+
+      .chatbot-input input {
+        flex: 1;
+        padding: 0.8rem 1.2rem;
+        border-radius: 40px;
+        border: 1px solid cyan;
+        background: rgba(0, 0, 0, 0.3);
+        color: white;
+        font-size: 0.95rem;
+      }
+
+      .chatbot-input input:focus {
+        outline: none;
+        border-color: magenta;
+        box-shadow: 0 0 15px magenta;
+      }
+
+      .chatbot-input button {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, cyan, magenta);
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .chatbot-input button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px magenta;
+      }
+
+      @media (max-width: 600px) {
+        .chatbot-panel {
+          width: 300px;
+          bottom: 90px;
+          right: 20px;
+        }
+        .chatbot-toggle {
+          width: 60px;
+          height: 60px;
+          font-size: 1.8rem;
+          bottom: 20px;
+          right: 20px;
+        }
+      }
+
+      /* responsive */
+      @media (max-width: 900px) {
+        nav {
+          flex-direction: column;
+          gap: 0.5rem;
+          padding: 1rem;
+        }
+        .nav-links {
+          gap: 1.5rem;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        .home-glow {
+          font-size: 3.5rem;
+        }
+        .flowing-text .letter {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="particle-canvas"></canvas>
+
+    <nav>
+      <div class="logo">✨ S K ✨</div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <!-- HOME -->
+      <section id="home">
+        <div class="home-glow">Saranya K</div>
+        <div id="flowing-text-container" class="flowing-text"></div>
+        <div class="home-description">
+          <i class="fas fa-code" style="color: cyan; margin-right: 10px"></i>
+          Aspiring Software Developer seeking an entry-level opportunity to
+          leverage full-stack development skills, contribute to scalable
+          software solutions, and continuously enhance technical expertise in a
+          fast-paced development environment.
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills">
+        <h2 class="section-title">⚡ technical superpowers</h2>
+        <div class="skills-container">
+          <canvas id="skills-canvas"></canvas>
+          <div class="skills-grid" id="skillsContainer"></div>
+        </div>
+      </section>
+
+      <!-- PROJECTS with tech icons -->
+      <section id="projects">
+        <h2 class="section-title">🤖 featured projects</h2>
+        <div class="projects-grid">
+          <div class="project-card">
+            <span class="project-badge">blockchain · mini</span>
+            <h3>Online Certificate Verification Using Blockchain</h3>
+            <p>
+              Decentralized app to verify academic/professional certificates.
+              Implemented storage & verification on Ethereum.
+            </p>
+            <div class="tech-stack">
+              <span class="tech-item"
+                ><i class="fas fa-cube"></i> Solidity</span
+              >
+              <span class="tech-item"><i class="fas fa-link"></i> Web3.js</span>
+              <span class="tech-item"><i class="fab fa-react"></i> React</span>
+              <span class="tech-item"
+                ><i class="fas fa-helmet-safety"></i> Hardhat</span
+              >
+            </div>
+          </div>
+          <div class="project-card">
+            <span class="project-badge">full‑stack</span>
+            <h3>Weather Dashboard App</h3>
+            <p>
+              Real-time weather app. Frontend: React, Backend: Node.js +
+              Express, OpenWeatherMap API.
+            </p>
+            <div class="tech-stack">
+              <span class="tech-item"><i class="fab fa-react"></i> React</span>
+              <span class="tech-item"><i class="fab fa-node"></i> Node.js</span>
+              <span class="tech-item"><i class="fas fa-code"></i> Express</span>
+              <span class="tech-item"
+                ><i class="fas fa-cloud-sun"></i> OpenWeatherMap</span
+              >
+            </div>
+          </div>
+          <div class="project-card">
+            <span class="project-badge">AI · explainable</span>
+            <h3>Explainable AI for Recruitment System</h3>
+            <p>
+              AI recruitment with SHAP/LIME explainability. Built with Python,
+              Flask, React. Transparent hiring insights.
+            </p>
+            <div class="tech-stack">
+              <span class="tech-item"
+                ><i class="fab fa-python"></i> Python</span
+              >
+              <span class="tech-item"
+                ><i class="fas fa-chart-line"></i> SHAP</span
+              >
+              <span class="tech-item"><i class="fas fa-flask"></i> Flask</span>
+              <span class="tech-item"><i class="fab fa-react"></i> React</span>
+              <span class="tech-item"
+                ><i class="fas fa-brain"></i> scikit-learn</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact">
+        <h2 class="section-title">📡 let's connect</h2>
+        <div class="contact-grid">
+          <form class="contact-form" id="contactForm">
+            <div class="input-group">
+              <label for="name">your name</label>
+              <input type="text" id="name" name="name" required />
+            </div>
+            <div class="input-group">
+              <label for="email">email</label>
+              <input type="email" id="email" name="email" required />
+            </div>
+            <div class="input-group">
+              <label for="message">message</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                required
+              ></textarea>
+            </div>
+            <button type="submit" class="send-btn">
+              <i class="fas fa-paper-plane"></i> Send message
+            </button>
+          </form>
+
+          <div class="contact-info-card">
+            <h3>📬 contact info</h3>
+            <div class="contact-info-item">
+              <i class="fas fa-envelope"></i>
+              <a href="mailto:saranya.k@dev.ai">saranya.k@dev.ai</a>
+            </div>
+            <div class="contact-info-item">
+              <i class="fab fa-github"></i>
+              <a href="https://github.com/saranya-dev" target="_blank"
+                >github.com/saranya-dev</a
+              >
+            </div>
+            <div class="contact-info-item">
+              <i class="fab fa-linkedin"></i>
+              <a href="https://linkedin.com/in/saranya-k" target="_blank"
+                >linkedin.com/in/saranya-k</a
+              >
+            </div>
+            <p style="margin-top: 2rem; color: #b0aaf0">
+              📍 india · open to work
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <i class="fas fa-crown" style="color: cyan"></i> designed with creative
+        AI · Saranya K · 2025
+      </footer>
+    </main>
+
+    <!-- CHATBOT BUTTON & PANEL -->
+    <button class="chatbot-toggle" id="chatbotToggle">
+      <i class="fas fa-comment-dots"></i>
+    </button>
+
+    <div class="chatbot-panel" id="chatbotPanel">
+      <div class="chatbot-header">
+        <h3>✨ AI Assistant</h3>
+        <button class="close-chat" id="closeChat">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="chatbot-messages" id="chatMessages">
+        <div class="message bot">
+          Hi! I'm Saranya's virtual assistant. Ask me about her skills,
+          projects, or experience.
+        </div>
+      </div>
+      <div class="chatbot-input">
+        <input type="text" id="chatInput" placeholder="Type a message..." />
+        <button id="sendChat"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <script>
+      // ---- particle background ----
+      const canvas = document.getElementById("particle-canvas");
+      const ctx = canvas.getContext("2d");
+      let width, height;
+      let particles = [];
+
+      function initParticles() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+
+        const particleCount = 120;
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.2,
+            size: Math.random() * 2 + 0.8,
+            color: `rgba(${Math.random() > 0.5 ? "0,255,255" : "255,0,255"}, ${
+              Math.random() * 0.3 + 0.2
+            })`,
+          });
+        }
+      }
+
+      function drawParticles() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach((p) => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+        });
+        requestAnimationFrame(drawParticles);
+      }
+
+      window.addEventListener("resize", () => {
+        initParticles();
+      });
+
+      initParticles();
+      drawParticles();
+
+      // ---- flowing "SOFTWARE DEVELOPER" animation ----
+      const container = document.getElementById("flowing-text-container");
+      const text = "SOFTWARE DEVELOPER";
+      container.innerHTML = "";
+      for (let i = 0; i < text.length; i++) {
+        const span = document.createElement("span");
+        span.className = "letter";
+        if (text[i] === " ") {
+          span.innerHTML = "&nbsp;";
+          span.style.width = "0.8rem";
+        } else {
+          span.textContent = text[i];
+        }
+        container.appendChild(span);
+      }
+
+      const letters = document.querySelectorAll(".flowing-text .letter");
+      letters.forEach((letter, index) => {
+        setTimeout(() => {
+          letter.classList.add("revealed");
+        }, index * 100);
+      });
+
+      // ---- skills data with icons ----
+      const skillsData = [
+        {
+          category: "Frontend",
+          items: [
+            { name: "HTML", icon: "fab fa-html5" },
+            { name: "CSS", icon: "fab fa-css3-alt" },
+            { name: "JavaScript", icon: "fab fa-js" },
+            { name: "React.js", icon: "fab fa-react" },
+          ],
+          categoryIcon: "fa-code",
+        },
+        {
+          category: "Backend",
+          items: [
+            { name: "MongoDB", icon: "fas fa-database" },
+            { name: "Node.js", icon: "fab fa-node" },
+          ],
+          categoryIcon: "fa-database",
+        },
+        {
+          category: "Programming Languages",
+          items: [
+            { name: "C", icon: "custom-c" },
+            { name: "C++", icon: "custom-cpp" },
+            { name: "Java", icon: "fab fa-java" },
+            { name: "Python", icon: "fab fa-python" },
+          ],
+          categoryIcon: "c-logo",
+        },
+        {
+          category: "Soft Skills",
+          items: [
+            { name: "Problem Solving", icon: "fas fa-puzzle-piece" },
+            { name: "Communication", icon: "fas fa-comments" },
+            { name: "Leadership", icon: "fas fa-crown" },
+            { name: "Team Collaboration", icon: "fas fa-users" },
+            { name: "Adaptability", icon: "fas fa-sync-alt" },
+          ],
+          categoryIcon: "fa-users",
+        },
+      ];
+
+      const skillsContainer = document.getElementById("skillsContainer");
+      if (skillsContainer) {
+        skillsContainer.innerHTML = ""; // clear any old cards
+
+        skillsData.forEach((cat) => {
+          const card = document.createElement("div");
+          card.className = "skill-card";
+
+          // Category logo
+          let logoHtml = "";
+          if (cat.categoryIcon === "c-logo") {
+            logoHtml = `<div class="skill-logo"><span class="c-logo">C</span></div>`;
+          } else {
+            logoHtml = `<div class="skill-logo"><i class="fas ${cat.categoryIcon}"></i></div>`;
+          }
+
+          // Items with icons
+          const itemsHtml = cat.items
+            .map((item) => {
+              let iconHtml = "";
+              if (item.icon === "custom-c") {
+                iconHtml = '<span class="skill-icon-small">C</span>';
+              } else if (item.icon === "custom-cpp") {
+                iconHtml = '<span class="skill-icon-small cpp">C++</span>';
+              } else {
+                iconHtml = `<i class="${item.icon}"></i>`;
+              }
+              return `<li>${iconHtml} ${item.name}</li>`;
+            })
+            .join("");
+
+          card.innerHTML = `
+          ${logoHtml}
+          <h3>${cat.category}</h3>
+          <ul class="skill-items">${itemsHtml}</ul>
+        `;
+          skillsContainer.appendChild(card);
+        });
+      }
+
+      // ---- network diagram canvas (connects skill cards) ----
+      const skillsCanvas = document.getElementById("skills-canvas");
+      const skillsCtx = skillsCanvas.getContext("2d");
+      let cards = [];
+
+      function updateCardPositions() {
+        const skillCards = document.querySelectorAll(".skill-card");
+        cards = [];
+        skillCards.forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          const containerRect = document
+            .querySelector(".skills-container")
+            .getBoundingClientRect();
+          const x = rect.left + rect.width / 2 - containerRect.left;
+          const y = rect.top + rect.height / 2 - containerRect.top;
+          cards.push({ x, y });
+        });
+      }
+
+      function drawNetwork() {
+        if (!skillsCanvas || cards.length < 2) return;
+
+        const container = document.querySelector(".skills-container");
+        const rect = container.getBoundingClientRect();
+        skillsCanvas.width = rect.width;
+        skillsCanvas.height = rect.height;
+
+        skillsCtx.clearRect(0, 0, skillsCanvas.width, skillsCanvas.height);
+
+        // draw lines between all cards
+        skillsCtx.strokeStyle = "rgba(0, 255, 255, 0.3)";
+        skillsCtx.lineWidth = 1.5;
+        for (let i = 0; i < cards.length; i++) {
+          for (let j = i + 1; j < cards.length; j++) {
+            skillsCtx.beginPath();
+            skillsCtx.moveTo(cards[i].x, cards[i].y);
+            skillsCtx.lineTo(cards[j].x, cards[j].y);
+            skillsCtx.strokeStyle = "rgba(0, 255, 255, 0.25)";
+            skillsCtx.stroke();
+          }
+        }
+
+        // draw animated particles along lines
+        const time = Date.now() / 300;
+        skillsCtx.fillStyle = "magenta";
+        cards.forEach((card, idx) => {
+          // pulsing glow at nodes
+          skillsCtx.beginPath();
+          skillsCtx.arc(
+            card.x,
+            card.y,
+            8 + Math.sin(time + idx) * 2,
+            0,
+            2 * Math.PI
+          );
+          skillsCtx.fillStyle = "rgba(255, 0, 255, 0.6)";
+          skillsCtx.shadowColor = "magenta";
+          skillsCtx.shadowBlur = 15;
+          skillsCtx.fill();
+          skillsCtx.shadowBlur = 0;
+
+          // moving dots on connections
+          if (cards.length > 1) {
+            const targetIdx = (idx + 1) % cards.length;
+            const from = card;
+            const to = cards[targetIdx];
+            const t = (Math.sin(time + idx) + 1) / 2;
+            const dotX = from.x + (to.x - from.x) * t;
+            const dotY = from.y + (to.y - from.y) * t;
+            skillsCtx.beginPath();
+            skillsCtx.arc(dotX, dotY, 4, 0, 2 * Math.PI);
+            skillsCtx.fillStyle = "cyan";
+            skillsCtx.shadowColor = "cyan";
+            skillsCtx.shadowBlur = 15;
+            skillsCtx.fill();
+            skillsCtx.shadowBlur = 0;
+          }
+        });
+
+        requestAnimationFrame(drawNetwork);
+      }
+
+      // initial update after cards are inserted
+      setTimeout(() => {
+        updateCardPositions();
+        drawNetwork();
+      }, 500);
+
+      window.addEventListener("resize", () => {
+        updateCardPositions();
+      });
+
+      // ---- contact form demo ----
+      const form = document.getElementById("contactForm");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        alert("✨ message received (demo) — thanks for reaching out!");
+        form.reset();
+      });
+
+      // ---- active nav highlight ----
+      const sections = document.querySelectorAll("section");
+      const navLinks = document.querySelectorAll(".nav-links a");
+      window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach((section) => {
+          const sectionTop = section.offsetTop - 180;
+          const sectionBottom = sectionTop + section.clientHeight;
+          if (window.scrollY >= sectionTop && window.scrollY < sectionBottom) {
+            current = section.getAttribute("id");
+          }
+        });
+        navLinks.forEach((link) => {
+          link.style.color = "#f0e6ff";
+          if (link.getAttribute("href") === `#${current}`) {
+            link.style.color = "cyan";
+            link.style.textShadow = "0 0 10px magenta";
+          } else {
+            link.style.textShadow = "none";
+          }
+        });
+      });
+
+      // ========== CHATBOT FUNCTIONALITY ==========
+      const toggleBtn = document.getElementById("chatbotToggle");
+      const panel = document.getElementById("chatbotPanel");
+      const closeBtn = document.getElementById("closeChat");
+      const sendBtn = document.getElementById("sendChat");
+      const chatInput = document.getElementById("chatInput");
+      const chatMessages = document.getElementById("chatMessages");
+
+      // Simple keyword-based responses
+      function getBotResponse(userMsg) {
+        const msg = userMsg.toLowerCase();
+        if (msg.includes("skill") || msg.includes("know")) {
+          return "I have skills in Frontend (React, HTML, CSS, JS), Backend (Node.js, MongoDB), Programming (C, C++, Java, Python), and Soft Skills. Check the Skills section!";
+        } else if (msg.includes("project") || msg.includes("work")) {
+          return "I've worked on Blockchain certificate verification, a Weather Dashboard, and an Explainable AI recruitment system. See the Projects section for details.";
+        } else if (
+          msg.includes("contact") ||
+          msg.includes("email") ||
+          msg.includes("hire")
+        ) {
+          return "You can reach me at saranya.k@dev.ai or through the contact form. I'm open to opportunities!";
+        } else if (msg.includes("hello") || msg.includes("hi")) {
+          return "Hello! How can I assist you today?";
+        } else {
+          return "That's interesting! Feel free to explore the portfolio or ask about my skills, projects, or contact info.";
+        }
+      }
+
+      function addMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message", sender);
+        msgDiv.textContent = text;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function handleUserMessage() {
+        const userText = chatInput.value.trim();
+        if (userText === "") return;
+        addMessage(userText, "user");
+        chatInput.value = "";
+
+        // Simulate bot thinking delay
+        setTimeout(() => {
+          const botReply = getBotResponse(userText);
+          addMessage(botReply, "bot");
+        }, 600);
+      }
+
+      sendBtn.addEventListener("click", handleUserMessage);
+      chatInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleUserMessage();
+        }
+      });
+
+      toggleBtn.addEventListener("click", () => {
+        panel.classList.toggle("open");
+        if (panel.classList.contains("open")) {
+          chatInput.focus();
+        }
+      });
+
+      closeBtn.addEventListener("click", () => {
+        panel.classList.remove("open");
+      });
+
+      // Optional: close if click outside (basic)
+      document.addEventListener("click", (e) => {
+        if (
+          !panel.contains(e.target) &&
+          !toggleBtn.contains(e.target) &&
+          panel.classList.contains("open")
+        ) {
+          panel.classList.remove("open");
+        }
+      });
+    </script>
+  </body>
+</html>
